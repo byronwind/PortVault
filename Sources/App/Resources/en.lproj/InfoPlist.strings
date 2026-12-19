@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "PortVault";
+"NSHumanReadableCopyright" = "Local tool · Data stays on this Mac · ssh config is read-only";
+"NSAppleEventsUsageDescription" = "PortVault uses Apple Events to have iTerm2 open new SSH sessions.";
