@@ -3,7 +3,6 @@
 本机 SSH 的图形化管理工具，macOS 原生应用（Swift + SwiftUI，非网页套壳）。
 
 管理 `~/.ssh/config` 里的主机、密钥（查看 / 生成 / 改口令）、`known_hosts` 和 SSH 端口转发。
-交互上参考了 [PortVault](https://portvault.io/) 和 [Netcatty](https://netcatty.app)，这是一个独立的本地工具，与两者没有关联。
 界面有简体中文和英文两种语言，支持亮色 / 深色外观。
 
 > **所有数据不出本机；`~/.ssh/config` 不改写。**
