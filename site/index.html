@@ -384,10 +384,10 @@ footer p{margin-top:6px}
   <div class="lede">macOS 14 或更高版本。Apple Silicon 和 Intel 均可运行。</div>
   <div class="download-box">
     <h3>终端安装（推荐，无弹窗）</h3>
-    <div class="cmd" onclick="this.select()"><span class="label">点击选中，⌘C 复制</span>curl -L <latest-url>/PortVault.tar.gz | tar xz && open PortVault.app</div>
+    <div class="cmd" onclick="this.select()"><span class="label">点击选中，⌘C 复制</span>curl -L https://github.com/byronwind/PortVault/releases/download/v1.0.0/PortVault.tar.gz | tar xz && open PortVault.app</div>
     <p style="font-size:.82em;color:var(--muted)">curl 下载不带隔离标记，首次打开无任何 Gatekeeper 弹窗。</p>
     <div class="alt">
-      <p>也可以从 <a href="#">Releases 页</a>直接下载 <b>PortVault.tar.gz</b>，解压后拖入 Applications。</p>
+      <p>也可以从 <a href="https://github.com/byronwind/PortVault/releases">Releases 页</a>直接下载 <b>PortVault.tar.gz</b>，解压后拖入 Applications。</p>
       <div class="gate">
         <b>⚠ 浏览器下载的用户注意：</b>由于尚未公证，首次打开需要到 系统设置 › 隐私与安全性 › 点击"仍要打开"。或者用终端执行 <code style="font-family:ui-monospace;font-size:.85em">xattr -dr com.apple.quarantine /Applications/PortVault.app</code> 一次性移除隔离标记。
       </div>
@@ -405,7 +405,7 @@ footer p{margin-top:6px}
 
 <!-- ═══ Footer ═══ -->
 <footer>
-  <p><b>PortVault</b> — 端口保险库 · <a href="#">GitHub</a> · <a href="#download">下载</a> · <a href="#">文档</a></p>
+  <p><b>PortVault</b> — 端口保险库 · <a href="https://github.com/byronwind/PortVault" target="_blank">GitHub</a> · <a href="#download">下载</a> · <a href="https://github.com/byronwind/PortVault#readme" target="_blank">文档</a></p>
   <p>所有数据留在本机 · ssh config 只读取，不改写 · 不联网 · 不采集 · 不上报</p>
 </footer>
 
