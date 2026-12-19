@@ -291,6 +291,7 @@ final class AppModel {
     private(set) var languageGeneration = 0
     var reopenMainWindow: (() -> Void)?
     var openHelpWindow: (() -> Void)?
+    var openAboutWindow: (() -> Void)?
 
     private var vaultPassphrases: [String: String] = [:]
     @ObservationIgnored private var agentServer: AgentServer?

@@ -29,6 +29,13 @@ struct PortVaultApp: App {
         }
         .defaultSize(width: 500, height: 620)
 
+        // The custom About window replaces the standard panel; opened from the app menu.
+        Window(Localized.text("关于 PortVault"), id: "about") {
+            AboutView(model: model).id(model.languageGeneration)
+        }
+        .defaultSize(width: 360, height: 500)
+        .windowResizability(.contentSize)
+
         MenuBarExtra("PortVault", systemImage: model.menuBarSymbol) {
             MenuBarView(model: model).id(model.languageGeneration)
         }
@@ -62,6 +69,17 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .help) {
             Button(Localized.text("帮助与使用说明…")) { model.openHelpWindow?() }
             Button(Localized.text("打开完整 README.md")) { HelpCenter.openReadme() }
+        }
+        CommandGroup(replacing: .appInfo) {
+            Button(Localized.text("关于 PortVault")) {
+                if let open = model.openAboutWindow {
+                    open()
+                } else {
+                    // Only reachable before the first window has appeared; the standard
+                    // panel is a reasonable stand-in.
+                    NSApp.orderFrontStandardAboutPanel(nil)
+                }
+            }
         }
         CommandMenu(Localized.text("跳转")) {
             ForEach(AppModel.Section.allCases) { section in
@@ -160,6 +178,9 @@ enum SnapshotRunner {
     private static func applyExtras(for page: AppModel.Section, model: AppModel, options: LaunchOptions) async {
         if options.snapshotOpen == "help" {
             model.openHelpWindow?()
+        }
+        if options.snapshotOpen == "about" {
+            model.openAboutWindow?()
         }
         if options.snapshotOpen?.hasPrefix("settings") == true {
             // `showSettingsWindow:` is reported as handled but shows nothing here; fire the menu item.

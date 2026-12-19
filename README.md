@@ -110,9 +110,11 @@
 需要 macOS 14 或更高版本，以及 Xcode 或命令行工具（`xcode-select -p` 能输出路径即可）。
 
 ```bash
-./scripts/build-app.sh        # 构建 build/PortVault.app
+./scripts/build-app.sh        # 构建 build/PortVault.app（默认通用二进制 arm64 + x86_64）
 open build/PortVault.app
 ```
+
+只想构建本机架构（更快）时：`PORTVAULT_ARCHES=arm64 ./scripts/build-app.sh`。
 
 也可以直接在 Finder 里双击 **`PortVault.command`**：首次运行（或源码有更新时）会自动构建，然后打开应用。
 
@@ -228,7 +230,7 @@ Sources/App/                  SwiftUI 界面（主机 / 密钥 / KnownHosts / �
 Sources/App/Resources/        en.lproj（英文译文）、zh-Hans.lproj（生成的中文表）
 Sources/AskPass/              portvault-askpass：把 ssh 的口令提示转交给应用的桥接程序
 Tests/PortVaultCoreTests/      单元测试和端到端测试
-scripts/build-app.sh          构建并组装 build/PortVault.app（图标、Info.plist、语言资源、签名）
+scripts/build-app.sh          构建并组装 build/PortVault.app（图标、Info.plist、语言资源、签名；默认通用二进制）
 scripts/install-app.sh        构建并安装到 /Applications
 scripts/l10n.py               多语言表：提取 / 生成 / 检查
 scripts/make-icon.swift       生成应用图标
@@ -247,3 +249,7 @@ PortVault.command              双击启动
 - **只识别 OpenSSH 的密钥格式和 `~/.ssh/config`**（含其中 `Include` 的文件）。PuTTY（`.ppk`）等其它格式不处理。
 - 验证环境是 macOS 27.2（Apple Silicon）+ OpenSSH 10.5。最低系统版本设为 14.0，但没有在更老的系统上实测过。
 - 没有登录时自动启动、没有导入已有 `ssh -N` 命令的功能；这两项可以按需要再加。
+
+## 许可证
+
+MIT，见 [LICENSE](LICENSE)。
