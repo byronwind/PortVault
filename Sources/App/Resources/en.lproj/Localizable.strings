@@ -864,3 +864,16 @@
 "复制 IdentityFile 路径" = "Copy IdentityFile path";
 "已复制" = "Copied";
 "测试认证（ssh -T）" = "Test auth (ssh -T)";
+
+/* About window */
+"关于 PortVault" = "About PortVault";
+"管理本机 ~/.ssh 的原生 Mac 应用：主机、密钥、known_hosts 和端口转发。" = "A native Mac app for everything in ~/.ssh — hosts, keys, known_hosts and port forwards.";
+"没有任何网络代码" = "No network code at all";
+"~/.ssh/config 只读取，不改写" = "~/.ssh/config is read-only, never rewritten";
+"口令只保存在内存里" = "Passphrases are kept in memory only";
+"访问网站" = "Website";
+"许可证 (MIT)" = "License (MIT)";
+"以 MIT 许可证发布" = "Released under the MIT License";
+"版本 %@ (%@)" = "Version %@ (%@)";
+"MIT 许可证" = "MIT License";
+"没有找到 LICENSE 文件" = "The LICENSE file was not found";

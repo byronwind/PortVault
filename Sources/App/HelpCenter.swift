@@ -28,6 +28,21 @@ enum HelpCenter {
         NSWorkspace.shared.open(url)
     }
 
+    /// Finds LICENSE: bundled in the app, next to a bare executable, or at the package root.
+    static func licenseURL() -> URL? {
+        var candidates: [URL] = []
+        if let resource = Bundle.main.resourceURL {
+            candidates.append(resource.appendingPathComponent("LICENSE"))
+        }
+        if let executable = Bundle.main.executableURL {
+            candidates.append(executable.deletingLastPathComponent().appendingPathComponent("LICENSE"))
+            candidates.append(executable.deletingLastPathComponent()
+                .appendingPathComponent("../../LICENSE"))
+        }
+        return candidates.first { FileManager.default.fileExists(atPath: $0.standardizedFileURL.path) }?
+            .standardizedFileURL
+    }
+
 }
 
 /// Small NSAlert helpers shared by the help center.

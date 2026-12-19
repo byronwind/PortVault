@@ -10,13 +10,25 @@ struct RootView: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        if model.vaultState == .locked {
-            VaultLockView(model: model)
-                .sheet(item: $model.vaultRememberTarget) { key in
-                    VaultPassphraseSheet(model: model, key: key)
-                }
-        } else {
-            mainContent
+        Group {
+            if model.vaultState == .locked {
+                VaultLockView(model: model)
+                    .sheet(item: $model.vaultRememberTarget) { key in
+                        VaultPassphraseSheet(model: model, key: key)
+                    }
+            } else {
+                mainContent
+            }
+        }
+        // Captured here rather than in mainContent so the menu-bar entry points also work
+        // while the vault is locked.
+        .onAppear {
+            model.reopenMainWindow = {
+                openWindow(id: "main")
+                NSApp.activate(ignoringOtherApps: true)
+            }
+            model.openHelpWindow = { openWindow(id: "help") }
+            model.openAboutWindow = { openWindow(id: "about") }
         }
     }
 
@@ -48,13 +60,6 @@ struct RootView: View {
             }
         }
         .task { await model.bootstrap() }
-        .onAppear {
-            model.reopenMainWindow = {
-                openWindow(id: "main")
-                NSApp.activate(ignoringOtherApps: true)
-            }
-            model.openHelpWindow = { openWindow(id: "help") }
-        }
         .alert(model.confirmation?.title ?? "", isPresented: confirmationShown, presenting: model.confirmation) { confirmation in
             Button(Localized.text("取消"), role: .cancel) {}
             Button(confirmation.buttonTitle, role: confirmation.isDestructive ? .destructive : nil) {

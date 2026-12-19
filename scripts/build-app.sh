@@ -12,17 +12,30 @@ cd "$(dirname "$0")/.."
 VERSION="${PORTVAULT_VERSION:-1.0.0}"
 BUILD_NUMBER="${PORTVAULT_BUILD:-1}"
 CONFIGURATION="${PORTVAULT_CONFIGURATION:-release}"
+# Defaults to a universal binary; PORTVAULT_ARCHES=arm64 gives a fast local build.
+ARCHES="${PORTVAULT_ARCHES:-arm64 x86_64}"
 IDENTIFIER="com.portvault.app"
 APP="build/PortVault.app"
 
-echo "▶ swift build -c $CONFIGURATION"
+ARCH_FLAGS=()
+for arch in $ARCHES; do ARCH_FLAGS+=(--arch "$arch"); done
+
+echo "▶ swift build -c $CONFIGURATION (${ARCHES})"
 # Only the last --product flag is honoured, so build them one at a time.
 for product in PortVault portvault-askpass; do
-    swift build -c "$CONFIGURATION" --product "$product"
+    swift build -c "$CONFIGURATION" "${ARCH_FLAGS[@]}" --product "$product"
 done
-BIN_DIR="$(swift build -c "$CONFIGURATION" --show-bin-path)"
+BIN_DIR="$(swift build -c "$CONFIGURATION" "${ARCH_FLAGS[@]}" --show-bin-path)"
 for binary in PortVault portvault-askpass; do
     [ -x "$BIN_DIR/$binary" ] || { echo "缺少 $BIN_DIR/$binary" >&2; exit 1; }
+done
+# A universal build must really contain every requested slice (order-insensitive).
+for binary in PortVault portvault-askpass; do
+    if [ "$(lipo -archs "$BIN_DIR/$binary" | tr -s ' ' | tr ' ' '\n' | sort | tr '\n' ' ')" \
+        != "$(echo "$ARCHES" | tr -s ' ' | tr ' ' '\n' | sort | tr '\n' ' ')" ]; then
+        echo "$binary 不是通用二进制：$(lipo -archs "$BIN_DIR/$binary")" >&2
+        exit 1
+    fi
 done
 
 echo "▶ 生成图标"
@@ -40,6 +53,7 @@ cp build/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # zh-Hans is the source language, en the translation; see scripts/l10n.py.
 cp -R Sources/App/Resources/en.lproj Sources/App/Resources/zh-Hans.lproj "$APP/Contents/Resources/"
 cp README.md "$APP/Contents/Resources/README.md"
+cp LICENSE "$APP/Contents/Resources/LICENSE"
 printf 'APPL?????' > "$APP/Contents/PkgInfo"
 
 cat > "$APP/Contents/Info.plist" <<EOF
@@ -81,12 +95,16 @@ cat > "$APP/Contents/Info.plist" <<EOF
     <key>NSAppleEventsUsageDescription</key>
     <string>PortVault uses Apple Events to have iTerm2 open new SSH sessions.</string>
     <key>NSHumanReadableCopyright</key>
-    <string>Local tool · Data stays on this Mac · ssh config is read-only</string>
+    <string>Released under the MIT License · Data stays on this Mac · ssh config is read-only</string>
 </dict>
 </plist>
 EOF
 
 echo "▶ ad-hoc 签名"
+# lipo-merged binaries lose their valid linker signatures, so every Mach-O needs a fresh
+# ad-hoc one — and the nested helper must be signed before the bundle that contains it.
+codesign --force --sign - --identifier "$IDENTIFIER" "$APP/Contents/MacOS/portvault-askpass"
+codesign --force --sign - --identifier "$IDENTIFIER" "$APP/Contents/MacOS/PortVault"
 codesign --force --sign - --identifier "$IDENTIFIER" "$APP"
 codesign --verify --strict --verbose=2 "$APP" 2>&1 | tail -1
 plutil -lint "$APP/Contents/Info.plist"
