@@ -179,6 +179,8 @@ struct HostDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             KeyValueRow(model: model, label: "HostName", value: resolved.hostname,
                         note: resolved.first("hostname") == nil ? Localized.text("默认，等于别名") : nil)
+            KeyValueRow(model: model, label: "User", value: resolved.user, monospaced: false,
+                        note: resolved.first("user") == nil ? Localized.text("默认，本机用户名") : nil)
 
             KeyValueRow(model: model, label: "Port", value: String(resolved.port), copyable: false,
                         note: resolved.first("port") == nil ? Localized.text("默认") : nil)
