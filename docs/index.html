@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PortVault — 端口保险库 · 你的 SSH 控制台</title>
+<meta name="description" content="PortVault：macOS 原生 SSH 管理应用。主机、密钥、保险库、端口转发、内置 ssh-agent、安全体检。所有数据留在本机，不联网。">
+<style>
+:root{--bg:#0b1119;--bg2:#111827;--card:#16202e;--card2:#1a2438;--border:#243040;--text:#dde2ea;--muted:#8899aa;--gold:#d4a840;--gold-dim:#b8912e;--blue:#4a80d0;--green:#4a9e60;--red:#d05050;--code:#0a0e1c}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.65}
+a{color:var(--gold);text-decoration:none}a:hover{color:#f0c860}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;color:var(--gold);background:rgba(212,168,64,.08);padding:1px 5px;border-radius:4px}
+.container{max-width:920px;margin:0 auto;padding:0 24px}
+
+/* ── Hero ── */
+.hero{padding:100px 24px 60px;text-align:center}
+.hero-icon{width:120px;height:120px;margin:0 auto 28px;border-radius:30px;background:linear-gradient(180deg,#1e2c48,#0a0e1c);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 48px rgba(74,128,208,.25),0 2px 8px rgba(0,0,0,.4)}
+.hero-icon svg{width:76px;height:76px}
+.hero h1{font-size:3.2em;font-weight:700;letter-spacing:-.02em;margin-bottom:10px}
+.hero .tagline{font-size:1.4em;color:var(--muted);margin-bottom:6px}
+.hero .tagline b{color:var(--gold);font-weight:600}
+.hero .sub{font-size:.95em;color:var(--muted);margin-bottom:36px;max-width:520px;margin-left:auto;margin-right:auto}
+.hero .sub span{margin:0 8px;color:var(--border)}
+.badges{display:flex;justify-content:center;gap:10px;margin-bottom:44px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:.8em;padding:5px 14px;border-radius:99px;border:1px solid var(--border);color:var(--muted)}
+.badge svg{width:14px;height:14px;flex-shrink:0}
+.cta{display:inline-flex;align-items:center;gap:10px;padding:14px 36px;border-radius:12px;font-size:1.1em;font-weight:600;color:var(--bg);background:linear-gradient(180deg,#f0c860,var(--gold));cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 24px rgba(212,168,64,.3)}
+.cta:hover{transform:translateY(-2px);box-shadow:0 8px 36px rgba(212,168,64,.4)}
+.cta svg{width:20px;height:20px}
+.cta-note{margin-top:12px;font-size:.8em;color:var(--muted)}
+
+/* ── Sections ── */
+.section{padding:56px 24px;max-width:920px;margin:0 auto}
+.section+.section{border-top:1px solid var(--border)}
+.section h2{font-size:1.7em;font-weight:700;margin-bottom:6px}
+.section .lede{color:var(--muted);margin-bottom:32px;font-size:1.02em;max-width:640px}
+
+/* Feature cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;transition:border-color .2s}
+.card:hover{border-color:rgba(212,168,64,.3)}
+.card .icon{width:42px;height:42px;margin-bottom:14px;border-radius:10px;background:rgba(212,168,64,.1);display:flex;align-items:center;justify-content:center}
+.card .icon svg{width:24px;height:24px;stroke:var(--gold)}
+.card h3{font-size:1.02em;font-weight:600;margin-bottom:8px}
+.card p{font-size:.88em;color:var(--muted);margin-bottom:8px}
+.card ul{list-style:none;font-size:.85em;color:var(--muted);padding-left:0}
+.card ul li{padding-left:16px;position:relative;margin-bottom:4px}
+.card ul li::before{content:"▸";position:absolute;left:0;color:var(--gold)}
+
+/* Deep-dive section */
+.deep{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-top:20px}
+.deep h3{font-size:1.15em;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.deep h3 .tag{font-size:.7em;padding:3px 10px;border-radius:99px;background:rgba(212,168,64,.12);color:var(--gold);font-weight:600}
+.deep p{font-size:.9em;color:var(--muted);margin-bottom:12px}
+.deep ul{list-style:none;font-size:.88em;color:var(--muted);padding-left:0;margin-bottom:8px}
+.deep ul li{padding-left:18px;position:relative;margin-bottom:6px}
+.deep ul li::before{content:"▸";position:absolute;left:0;color:var(--gold)}
+.deep ul li b{color:var(--text);font-weight:600}
+
+/* Shortcut table */
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sc-row{display:flex;align-items:center;gap:12px}
+.sc-keys{font-family:ui-monospace,Menlo,monospace;font-size:.82em;color:var(--gold);background:rgba(212,168,64,.08);padding:4px 10px;border-radius:6px;white-space:nowrap;min-width:80px;text-align:center}
+.sc-desc{font-size:.88em;color:var(--muted)}
+
+/* Privacy */
+.privacy{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;margin-top:8px}
+.privacy-row{display:flex;align-items:flex-start;gap:14px;padding:12px 0}
+.privacy-row+.privacy-row{border-top:1px solid var(--border)}
+.privacy-row svg{width:20px;height:20px;stroke:var(--green);flex-shrink:0;margin-top:3px}
+.privacy-row b{display:block;font-weight:600;margin-bottom:2px}
+.privacy-row span{font-size:.88em;color:var(--muted)}
+
+/* FAQ */
+.faq{margin-top:8px}
+.faq-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:12px}
+.faq-item h3{font-size:.95em;font-weight:600;margin-bottom:8px;color:var(--gold)}
+.faq-item p{font-size:.88em;color:var(--muted)}
+
+/* Download */
+.download-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;margin-top:8px}
+.download-box h3{font-weight:600;margin-bottom:4px}
+.cmd{background:var(--code);border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin:16px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88em;color:#a0c8f0;overflow-x:auto;white-space:pre;cursor:pointer;position:relative}
+.cmd:hover{border-color:rgba(74,128,208,.4)}
+.cmd .label{position:absolute;top:6px;right:12px;font-size:.7em;color:var(--muted);font-family:inherit}
+.alt{margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.alt p{font-size:.85em;color:var(--muted);margin-bottom:6px}
+.alt .gate{font-size:.82em;color:var(--muted);margin-top:12px;padding:10px 14px;background:rgba(208,80,80,.08);border-radius:8px;border:1px solid rgba(208,80,80,.15)}
+.alt .gate b{color:var(--red)}
+.requirements{margin-top:16px;padding:14px 0 0;border-top:1px solid var(--border);font-size:.82em;color:var(--muted)}
+.requirements li{margin-bottom:4px}
+.requirements ul{list-style:none;padding-left:0}
+.requirements li::before{content:"—";margin-right:6px;color:var(--border)}
+
+/* Limitations */
+.limits{margin-top:8px}
+.limit-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin-bottom:10px}
+.limit-item b{display:block;font-weight:600;margin-bottom:4px;font-size:.9em}
+.limit-item span{font-size:.85em;color:var(--muted)}
+
+/* ── Screenshots ── */
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.shots figure{margin:0;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .2s}
+.shots figure:hover{border-color:rgba(212,168,64,.3)}
+.shots img{width:100%;height:auto;display:block}
+.shots figcaption{padding:10px 14px;font-size:.82em;color:var(--muted);border-top:1px solid var(--border)}
+@media(max-width:640px){.shots{grid-template-columns:1fr}}
+
+/* ── Footer ── */
+footer{padding:40px 24px 60px;text-align:center;color:var(--muted);font-size:.8em;border-top:1px solid var(--border)}
+footer a{color:var(--muted)}footer a:hover{color:var(--gold)}
+footer p{margin-top:6px}
+
+@media(max-width:640px){
+  .hero{padding:60px 20px 40px}.hero h1{font-size:2.2em}
+  .grid{grid-template-columns:1fr}
+  .shortcuts{grid-template-columns:1fr}
+  .section{padding:40px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ Hero ═══ -->
+<div class="hero">
+  <div class="hero-icon">
+    <svg viewBox="0 0 72 72" fill="none">
+      <circle cx="36" cy="36" r="26" fill="#5a6578" opacity=".55"/>
+      <circle cx="36" cy="36" r="22" fill="#5a6578" opacity=".4"/>
+      <g stroke="#d4a840" stroke-width="4.5" stroke-linecap="round">
+        <line x1="36" y1="20" x2="36" y2="34"/><line x1="36" y1="34" x2="22" y2="45"/><line x1="36" y1="34" x2="50" y2="45"/>
+      </g>
+      <circle cx="36" cy="20" r="4.5" fill="#f0c860"/><circle cx="22" cy="45" r="4.5" fill="#f0c860"/><circle cx="50" cy="45" r="4.5" fill="#f0c860"/>
+      <circle cx="36" cy="36" r="6" fill="#d4a840"/><circle cx="36" cy="36" r="3" fill="#1a1005"/>
+    </svg>
+  </div>
+  <h1>PortVault</h1>
+  <div class="tagline"><b>端口保险库</b> · 你的 SSH 控制台</div>
+  <div class="sub">主机 · 密钥 · <span>│</span> 保险库 · 内置 ssh-agent · <span>│</span> 隧道 · 安全体检 · <span>│</span> 菜单栏快捷入口</div>
+  <div class="badges">
+    <span class="badge"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2 L18 5 V11 C18 15 14 18 10 18 C6 18 2 15 2 11 V5 Z"/></svg>macOS 14+</span>
+    <span class="badge"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M10 2 V18 M2 10 H18"/></svg>Apple Silicon · Intel</span>
+    <span class="badge"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3 V13 M5 9 L10 14 L15 9 M3 17 H17"/></svg>免费</span>
+    <span class="badge"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3 L17 17 M17 3 L3 17"/><circle cx="10" cy="10" r="8"/></svg>零网络依赖</span>
+  </div>
+  <div>
+    <a class="cta" href="#download"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3 V13 M5 9 L10 14 L15 9 M3 17 H17"/></svg>下载 PortVault</a>
+    <div class="cta-note">免费 · 无需注册 · 所有数据留在本机</div>
+  </div>
+</div>
+
+<!-- ═══ 三大承诺 ═══ -->
+<div class="section">
+  <h2>先说最重要的</h2>
+  <div class="lede">PortVault 是一个涉及你 SSH 密钥和连接的工具，信任比功能更重要。这三个承诺写进了源码——可以搜证。</div>
+  <div class="grid">
+    <div class="card" style="border-color:rgba(74,158,96,.3)">
+      <div class="icon" style="background:rgba(74,158,96,.1)"><svg viewBox="0 0 24 24" fill="none" stroke="#4a9e60" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="3" x2="21" y2="21"/><path d="M12 3 C6 7 2 11 2 14 C2 18 6 21 12 21 C18 21 22 18 22 14 C22 11 18 7 12 3 Z" opacity=".4"/></svg></div>
+      <h3>不联网</h3>
+      <p>源码里没有任何网络 API——搜 <code>URLSession</code>、<code>NWConnection</code>、<code>CFNetwork</code>，结果为零。对外流量全部来自你发起的 ssh 连接和隧道。</p>
+    </div>
+    <div class="card" style="border-color:rgba(74,158,96,.3)">
+      <div class="icon" style="background:rgba(74,158,96,.1)"><svg viewBox="0 0 24 24" fill="none" stroke="#4a9e60" stroke-width="1.8" stroke-linecap="round"><path d="M14 3 H6 a2 2 0 0 0 -2 2 v14 a2 2 0 0 0 2 2 h12 a2 2 0 0 0 2-2 V9 Z"/><path d="M14 3 V9 H20"/><line x1="8" y1="14" x2="16" y2="14"/></svg></div>
+      <h3>config 不改写</h3>
+      <p><code>~/.ssh/config</code> 只在你确认后加过一行 <code>Include</code>（原文件先备份），其余内容没有任何代码路径会改写。</p>
+    </div>
+    <div class="card" style="border-color:rgba(74,158,96,.3)">
+      <div class="icon" style="background:rgba(74,158,96,.1)"><svg viewBox="0 0 24 24" fill="none" stroke="#4a9e60" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10 V7 a4 4 0 0 1 8 0 v3"/></svg></div>
+      <h3>口令不落盘</h3>
+      <p>口令只在内存中，经本机 Unix 套接字交给 ssh，不进命令行参数、环境变量或文件。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 功能 ═══ -->
+<div class="section">
+  <h2>功能</h2>
+  <div class="lede">六大模块覆盖 ~/.ssh 的日常管理——下面每一条都可以在应用里验证。</div>
+  <div class="grid">
+    <div class="card">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 12h4M7 8v8M14 8l4 4-4 4"/></svg></div>
+      <h3>主机管理</h3>
+      <p>config 里的所有主机可视化展示：搜索、标签、收藏、排序一个不少。</p>
+      <ul>
+        <li>ProxyJump 跳板链自动展开</li>
+        <li>ssh -G 生效配置随时查阅（可筛选）</li>
+        <li>known_hosts 记录状态标示</li>
+        <li>复制 ssh / sftp / scp / ssh -G 命令</li>
+        <li>新建主机写入独立 config 文件（不改写你的 config）</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9"/><path d="M17 12v4"/><path d="M20 12v4"/></svg></div>
+      <h3>密钥管理</h3>
+      <p>扫描 ~/.ssh 里的全部密钥：指纹、口令、权限、使用者、agent 状态一目了然。</p>
+      <ul>
+        <li>生成密钥（Ed25519 / RSA / ECDSA，口令可选）</li>
+        <li>改口令、重命名、重新生成 .pub</li>
+        <li>加入 / 移出 ssh-agent、修复权限</li>
+        <li>移到废纸篓（可撤销）</li>
+        <li>导出 / 导入公钥</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 3 L20 6 V11 C20 16 16 20 12 21 C8 20 4 16 4 11 V6 Z"/><path d="M9 12 l2 2 4-4"/></svg></div>
+      <h3>安全体检</h3>
+      <p>检查私钥口令、权限过宽、弱算法、密钥超期、config 和 known_hosts 的常见问题。</p>
+      <ul>
+        <li>高风险 / 中风险 / 低风险 / 提示四级分类</li>
+        <li>每条给出可执行的修复命令</li>
+        <li>包含 IdentityFile 指向缺失文件、config 权限等 config 检查</li>
+        <li>known_hosts 明文主机名提示</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16"/><path d="M4 7h16"/><path d="M4 17h10"/><circle cx="19" cy="17" r="2"/></svg></div>
+      <h3>端口转发</h3>
+      <p>本地 -L、远程 -R、动态 SOCKS -D，一条隧道可带多条规则。</p>
+      <ul>
+        <li>断线自动重连（指数退避）</li>
+        <li>保活探测</li>
+        <li>启动时自动运行标记为"自动"的隧道</li>
+        <li>实时日志 + 导出</li>
+        <li>菜单栏一键启动 / 停止</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M14 3 H6 a2 2 0 0 0 -2 2 v14 a2 2 0 0 0 2 2 h12 a2 2 0 0 0 2-2 V9 Z"/><path d="M14 3 V9 H20"/><path d="M10 12 h4"/></svg></div>
+      <h3>Known Hosts</h3>
+      <p>列出 ~/.ssh/known_hosts 和系统级文件的所有记录：明文、哈希、@cert-authority、@revoked。</p>
+      <ul>
+        <li>按主机名查找（和 ssh 一样匹配）</li>
+        <li>查看 SHA256 / MD5 指纹</li>
+        <li>移除记录（先备份，可撤销）</li>
+        <li>复制 ssh-keygen -R 命令</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8 L16 16 M16 8 L8 16"/></svg></div>
+      <h3>主机编辑</h3>
+      <p>新建主机写到独立文件，不改写你的 config。支持别名、主机名、跳板机、标签和其他选项。</p>
+      <ul>
+        <li>私钥从下拉列表选择（含保险库密钥）</li>
+        <li>别名冲突检测</li>
+        <li>通配符 / 注入拦截</li>
+        <li>移出后原文件先备份</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 截图 ═══ -->
+<div class="section">
+  <h2>看看它长什么样</h2>
+  <div class="lede">真实界面截图（演示数据）。</div>
+  <div class="shots">
+    <figure>
+      <img src="screenshots/hosts.png" alt="主机管理" loading="lazy">
+      <figcaption>主机管理 — 列表、详情、生效配置、代码托管识别</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/keys.png" alt="密钥管理" loading="lazy">
+      <figcaption>密钥管理 — 指纹、口令、权限、agent 状态</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/tunnels.png" alt="端口转发" loading="lazy">
+      <figcaption>端口转发 — 规则编辑、实时日志、自动重连</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/health.png" alt="安全体检" loading="lazy">
+      <figcaption>安全体检 — 分级告警、修复命令</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/knownHosts.png" alt="Known Hosts" loading="lazy">
+      <figcaption>Known Hosts — 指纹、查找、移除</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/new-host.png" alt="新建主机" loading="lazy">
+      <figcaption>新建主机 — 独立 config 文件，不改写你的 config</figcaption>
+    </figure>
+  </div>
+</div>
+
+<!-- ═══ 保险库 ═══ -->
+<div class="section">
+  <h2>保险库</h2>
+  <div class="lede">主密码加密存储 + 内置 ssh-agent——这是 PortVault 区别于其他 SSH 客户端的核心功能。</div>
+  <div class="deep">
+    <h3><span class="tag">加密</span>主密码保险库</h3>
+    <p>设置一个主密码后，PortVault 自己的数据（设置、隧道定义、标签、备注）用 <b>AES-256-GCM</b> 加密存进 <code>vault.bin</code>，明文的 store.json 被删除。</p>
+    <ul>
+      <li>密钥由 <b>PBKDF2-HMAC-SHA256</b>（60 万次迭代）从主密码派生，主密码本身不落盘</li>
+      <li><b>Touch ID 解锁</b>：数据密钥由系统钥匙串按生物识别保护</li>
+      <li><b>闲置自动锁定</b>：1 分钟到 1 小时可调，Mac 睡眠时立即锁定</li>
+      <li>改主密码只重新封装数据密钥，数据无需重新加密</li>
+      <li>忘记主密码 = 无法恢复（应用数据清空，~/.ssh 不受影响）——没有找回机制</li>
+    </ul>
+  </div>
+  <div class="deep" style="margin-top:16px">
+    <h3><span class="tag">agent</span>内置 ssh-agent</h3>
+    <p>保险库里的私钥由 SSHVault 进程内置的 ssh-agent 提供——终端里的 <code>ssh</code>、<code>git</code> 都通过 config 的 <code>IdentityAgent</code> 找到它。</p>
+    <ul>
+      <li><b>Ed25519 / ECDSA / RSA</b> 密钥都可以存入保险库（RSA 以 PKCS#8 格式保存，由系统 Security.framework 签名）</li>
+      <li><b>磁盘上不再有明文私钥文件</b>——agent 套接字在锁定时移除，ssh 回退到其他认证方式</li>
+      <li><b>签名前确认</b>（可选）：每次用保险库密钥签名前弹窗询问，防止本机恶意程序滥用</li>
+      <li><b>记住口令</b>：磁盘密钥的口令也可以存进保险库，解锁一次后 ssh 自动填入，不再弹窗</li>
+      <li>套接字权限 0600，在 <code>~/Library/Application Support/PortVault/agent.sock</code></li>
+    </ul>
+  </div>
+  <div class="deep" style="margin-top:16px">
+    <h3><span class="tag">迁移</span>换机器</h3>
+    <p>设置 › 保险库 › "导出保险库到文件…" 把整个加密保险库（数据 + 密钥 + 记住的口令）导出成一个文件，拷到新机器后在设置里导入即可。</p>
+  </div>
+</div>
+
+<!-- ═══ 菜单栏 ═══ -->
+<div class="section">
+  <h2>菜单栏</h2>
+  <div class="lede">不用打开主窗口，从菜单栏就能完成日常操作。图标随保险库状态变化（锁定 = 🔒，解锁 = 🔑）。</div>
+  <div class="grid">
+    <div class="card">
+      <h3>连接</h3>
+      <p>收藏的主机一键在终端连接，最多展示 8 台。没有收藏时显示提示。</p>
+    </div>
+    <div class="card">
+      <h3>隧道</h3>
+      <p>每条隧道一键启动 / 停止，带实时状态。锁定保险库后菜单栏暂停切换，已在运行的隧道不受影响。</p>
+    </div>
+    <div class="card">
+      <h3>复制公钥</h3>
+      <p>所有公钥一键复制，用于在服务器或平台上添加。</p>
+    </div>
+    <div class="card">
+      <h3>保险库</h3>
+      <p>agent 运行状态 + 一键锁定。锁定后界面回到解锁窗口。</p>
+    </div>
+    <div class="card">
+      <h3>导航</h3>
+      <p>快速跳到主机 / 密钥 / 端口转发 / 安全体检页面或打开设置。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 快捷键 ═══ -->
+<div class="section">
+  <h2>键盘快捷键</h2>
+  <div class="shortcuts">
+    <div class="sc-row"><span class="sc-keys">⌘1 … ⌘6</span><span class="sc-desc">主机、密钥、生成密钥、Known Hosts、端口转发、安全体检</span></div>
+    <div class="sc-row"><span class="sc-keys">⌘N</span><span class="sc-desc">新建隧道</span></div>
+    <div class="sc-row"><span class="sc-keys">⌥⌘N</span><span class="sc-desc">新建主机</span></div>
+    <div class="sc-row"><span class="sc-keys">⇧⌘N</span><span class="sc-desc">生成密钥</span></div>
+    <div class="sc-row"><span class="sc-keys">⌘R</span><span class="sc-desc">重新扫描 ~/.ssh</span></div>
+    <div class="sc-row"><span class="sc-keys">⌘,</span><span class="sc-desc">设置</span></div>
+  </div>
+</div>
+
+<!-- ═══ 隐私 ═══ -->
+<div class="section">
+  <h2>安全与隐私</h2>
+  <div class="lede">这些不是口号——源码里搜不到任何网络 API。</div>
+  <div class="privacy">
+    <div class="privacy-row">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="3" x2="21" y2="21"/><path d="M12 3 C6 7 2 11 2 14 C2 18 6 21 12 21 C18 21 22 18 22 14 C22 11 18 7 12 3 Z" opacity=".4"/></svg>
+      <div><b>不联网</b><span>没有任何网络代码。对外流量全部来自你发起的 ssh 连接和隧道。</span></div>
+    </div>
+    <div class="privacy-row">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M14 3 H6 a2 2 0 0 0 -2 2 v14 a2 2 0 0 0 2 2 h12 a2 2 0 0 0 2-2 V9 Z"/><path d="M14 3 V9 H20"/><line x1="8" y1="14" x2="16" y2="14"/></svg>
+      <div><b>config 不改写</b><span>新建的主机写在独立文件里；~/.ssh/config 只在你确认后加过一行 Include（先备份）。</span></div>
+    </div>
+    <div class="privacy-row">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10 V7 a4 4 0 0 1 8 0 v3"/></svg>
+      <div><b>口令不落盘</b><span>口令只在内存中，经本机套接字交给 ssh，不进命令行、环境变量或文件。</span></div>
+    </div>
+    <div class="privacy-row">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M3 12 L9 12 M9 6 L21 6 M9 12 L21 12 M9 18 L15 18"/></svg>
+      <div><b>改动可撤销</b><span>移除 known_hosts 记录前备份原文件；删除密钥是移到废纸篓；重命名失败自动回滚。</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FAQ ═══ -->
+<div class="section">
+  <h2>常见问题</h2>
+  <div class="faq">
+    <div class="faq-item">
+      <h3>PortVault 和 Termius / Core Shell 有什么不同？</h3>
+      <p>PortVault 不替代你的终端——连接仍然通过系统自带的 ssh 完成（跳板、密钥、agent 都和终端里完全一致）。它做的是"管理"这一层：可视化管理密钥和主机、加密保险库、体检报告。并且它不联网、不订阅。</p>
+    </div>
+    <div class="faq-item">
+      <h3>内置 agent 和系统 ssh-agent 有什么区别？</h3>
+      <p>系统 ssh-agent 把私钥加载到内存后不会主动清除，且没有口令保护。PortVault 的 agent 把私钥存在加密保险库里，锁定后内存清零、套接字移除，ssh 回退到其他认证方式。另外它支持"签名前确认"来防止本机恶意程序滥用签名。</p>
+    </div>
+    <div class="faq-item">
+      <h3>忘记主密码怎么办？</h3>
+      <p>保险库没有找回机制。忘记主密码只能重置保险库（应用数据清空，~/.ssh 里的文件不受影响）。请选择自己记得住的密码。</p>
+    </div>
+    <div class="faq-item">
+      <h3>支持 Linux 或 Windows 吗？</h3>
+      <p>不支持。PortVault 深度依赖 macOS 原生框架（SwiftUI、CryptoKit、Keychain、SMAppService），没有跨平台计划。</p>
+    </div>
+    <div class="faq-item">
+      <h3>为什么不用 Mac App Store 分发？</h3>
+      <p>App Sandbox 无法运行沙盒外的 /usr/bin/ssh 和 ssh-keygen，也无法访问 ~/.ssh——这些是 PortVault 的核心能力。目前通过 GitHub Releases 分发未公证版本，后续会提供公证版本。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 已知限制 ═══ -->
+<div class="section">
+  <h2>已知限制</h2>
+  <div class="limits">
+    <div class="limit-item"><b>FIDO / sk- 硬件密钥不适用</b><span>这类密钥需要硬件触摸确认，agent 无法代理签名。它们继续留在 ~/.ssh 由 ssh 直接使用。</span></div>
+    <div class="limit-item"><b>DSA 不支持</b><span>OpenSSH 已禁用 DSA，PortVault 同样不支持。</span></div>
+    <div class="limit-item"><b>切换语言后菜单栏要到重新启动才完全跟上</b><span>窗口里的文字立即切换；文件、编辑、显示等系统菜单项在下次启动后切换。</span></div>
+    <div class="limit-item"><b>仅识别 OpenSSH 格式的密钥和 config</b><span>PuTTY (.ppk) 等其他格式不处理。</span></div>
+  </div>
+</div>
+
+<!-- ═══ 下载 ═══ -->
+<div class="section" id="download">
+  <h2>下载</h2>
+  <div class="lede">macOS 14 或更高版本。Apple Silicon 和 Intel 均可运行。</div>
+  <div class="download-box">
+    <h3>终端安装（推荐，无弹窗）</h3>
+    <div class="cmd" onclick="this.select()"><span class="label">点击选中，⌘C 复制</span>curl -L <latest-url>/PortVault.tar.gz | tar xz && open PortVault.app</div>
+    <p style="font-size:.82em;color:var(--muted)">curl 下载不带隔离标记，首次打开无任何 Gatekeeper 弹窗。</p>
+    <div class="alt">
+      <p>也可以从 <a href="#">Releases 页</a>直接下载 <b>PortVault.tar.gz</b>，解压后拖入 Applications。</p>
+      <div class="gate">
+        <b>⚠ 浏览器下载的用户注意：</b>由于尚未公证，首次打开需要到 系统设置 › 隐私与安全性 › 点击"仍要打开"。或者用终端执行 <code style="font-family:ui-monospace;font-size:.85em">xattr -dr com.apple.quarantine /Applications/PortVault.app</code> 一次性移除隔离标记。
+      </div>
+    </div>
+    <div class="requirements">
+      <ul>
+        <li>macOS 14 (Sonoma) 或更高版本</li>
+        <li>Apple Silicon 或 Intel</li>
+        <li>系统自带 /usr/bin/ssh 和 /usr/bin/ssh-keygen（macOS 预装）</li>
+        <li>不需要第三方依赖</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Footer ═══ -->
+<footer>
+  <p><b>PortVault</b> — 端口保险库 · <a href="#">GitHub</a> · <a href="#download">下载</a> · <a href="#">文档</a></p>
+  <p>所有数据留在本机 · ssh config 只读取，不改写 · 不联网 · 不采集 · 不上报</p>
+</footer>
+
+</body>
+</html>
