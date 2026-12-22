@@ -9,8 +9,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="${PORTVAULT_VERSION:-1.0.0}"
-BUILD_NUMBER="${PORTVAULT_BUILD:-1}"
+VERSION="${PORTVAULT_VERSION:-1.0.1}"
+BUILD_NUMBER="${PORTVAULT_BUILD:-2}"
 CONFIGURATION="${PORTVAULT_CONFIGURATION:-release}"
 # Defaults to a universal binary; PORTVAULT_ARCHES=arm64 gives a fast local build.
 ARCHES="${PORTVAULT_ARCHES:-arm64 x86_64}"
