@@ -246,10 +246,21 @@ public final class StreamingProcess: @unchecked Sendable {
         Darwin.kill(process.processIdentifier, SIGKILL)
     }
 
+    /// Whether the EOF monitor for `stream` is still attached. The monitor must detach at
+    /// EOF (see ``drain``); tests assert on this so the detach cannot silently regress.
+    func isMonitoring(_ stream: Stream) -> Bool {
+        pipes[stream]?.fileHandleForReading.readabilityHandler != nil
+    }
+
     private func drain(_ handle: FileHandle, stream: Stream) {
         let data = handle.availableData
         if data.isEmpty {
-            // EOF: emit whatever trailing text was not newline-terminated.
+            // EOF: this stream can never deliver more data. Foundation keeps calling the
+            // readabilityHandler for an EOF'd descriptor without end, which burns a whole
+            // core — a child that closes its own stdout (as ssh does for `ssh -N`) puts
+            // every tunnel in this state within seconds. Detach the monitor on EOF.
+            handle.readabilityHandler = nil
+            // Emit whatever trailing text was not newline-terminated.
             lock.lock()
             let pending = buffers[stream] ?? []
             buffers[stream] = []
