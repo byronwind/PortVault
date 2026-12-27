@@ -1,13 +1,13 @@
 #!/bin/bash
-# Builds a throwaway ~/.ssh look-alike with demo data so SSHVault can be tried out
+# Builds a throwaway ~/.ssh look-alike with demo data so PortVault can be tried out
 # (or screenshot-tested) without touching the real files.
 #
-#   scripts/make-fixture.sh [目标目录]      默认 /tmp/sshvault-fixture
+#   scripts/make-fixture.sh [目标目录]      默认 /tmp/portvault-fixture
 #
-# 启动： .build/debug/SSHVault --ssh-dir <目录>/ssh --data-dir <目录>/data
+# 启动： build/PortVault.app/Contents/MacOS/PortVault --ssh-dir <目录>/ssh --data-dir <目录>/data
 set -euo pipefail
 
-DEST="${1:-/tmp/sshvault-fixture}"
+DEST="${1:-/tmp/portvault-fixture}"
 SSH="$DEST/ssh"
 DATA="$DEST/data"
 rm -rf "$DEST"
@@ -144,7 +144,7 @@ cat "$PLAIN" "$HASHED" > "$SSH/known_hosts"
 chmod 600 "$SSH/known_hosts"
 rm -rf "$HOSTKEYS"
 
-echo "写入 SSHVault 自己的数据（隧道、标签）…"
+echo "写入 PortVault 自己的数据（隧道、标签）…"
 cat > "$DATA/store.json" <<EOF
 {
   "version" : 1,

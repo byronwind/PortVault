@@ -283,8 +283,8 @@ struct VaultSettingsForm: View {
 }
 
 /// Copies a scanned private key into the vault: ssh-keygen normalizes it (asked for the
-/// passphrase only when the key has one), the bytes are stored encrypted. The original file
-/// stays in ~/.ssh until a later release offers removing it.
+/// passphrase only when the key has one), the bytes are stored encrypted. The original
+/// file stays in ~/.ssh unless the user ticks the option to trash it (backed up first).
 struct VaultCopyKeySheet: View {
     @Bindable var model: AppModel
     let key: SSHKeyRecord
@@ -298,7 +298,7 @@ struct VaultCopyKeySheet: View {
     var body: some View {
         VStack(spacing: 12) {
             Text(Localized.text("存入保险库")).font(.headline)
-            Text(Localized.text("\(key.name) 会复制进加密保险库，由内置 ssh-agent 提供给 ssh；原文件暂时保留在 ~/.ssh。\(key.isEncrypted == true ? Localized.text("下面填这把密钥现在的口令。") : Localized.text("这把密钥没有口令。"))"))
+            Text(Localized.text("\(key.name) 会复制进加密保险库，由内置 ssh-agent 提供给 ssh。\(key.isEncrypted == true ? Localized.text("下面填这把密钥现在的口令。") : Localized.text("这把密钥没有口令。"))"))
                 .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading)
             if key.isEncrypted == true {
                 SecureField(Localized.text("这把密钥的口令"), text: $passphrase)

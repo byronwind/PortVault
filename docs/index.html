@@ -300,7 +300,7 @@ footer p{margin-top:6px}
   </div>
   <div class="deep" style="margin-top:16px">
     <h3><span class="tag">agent</span>内置 ssh-agent</h3>
-    <p>保险库里的私钥由 SSHVault 进程内置的 ssh-agent 提供——终端里的 <code>ssh</code>、<code>git</code> 都通过 config 的 <code>IdentityAgent</code> 找到它。</p>
+    <p>保险库里的私钥由 PortVault 进程内置的 ssh-agent 提供——终端里的 <code>ssh</code>、<code>git</code> 都通过 config 的 <code>IdentityAgent</code> 找到它。</p>
     <ul>
       <li><b>Ed25519 / ECDSA / RSA</b> 密钥都可以存入保险库（RSA 以 PKCS#8 格式保存，由系统 Security.framework 签名）</li>
       <li><b>磁盘上不再有明文私钥文件</b>——agent 套接字在锁定时移除，ssh 回退到其他认证方式</li>

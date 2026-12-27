@@ -791,7 +791,7 @@
 "导出保险库到文件…" = "Export the vault to a file…";
 "从备份文件导入…" = "Import from a backup file…";
 "存入保险库" = "Store in vault";
-"%@ 会复制进加密保险库，由内置 ssh-agent 提供给 ssh；原文件暂时保留在 ~/.ssh。%@" = "%@ is copied into the encrypted vault and served to ssh by the built-in agent; the original file stays in ~/.ssh for now. %@";
+"%@ 会复制进加密保险库，由内置 ssh-agent 提供给 ssh。%@" = "%@ is copied into the encrypted vault and served to ssh by the built-in agent. %@";
 "下面填这把密钥现在的口令。" = "Enter the key's current passphrase below.";
 "这把密钥没有口令。" = "This key has no passphrase.";
 "这把密钥的口令" = "This key's passphrase";

@@ -859,6 +859,13 @@ final class AppModel {
 
     // MARK: Keys
 
+    /// The suggested key comment. Screenshot runs show a demo value: this text is the
+    /// placeholder of the comment field, and a real user@host would end up in the
+    /// published screenshots.
+    var defaultKeyComment: String {
+        launch.isSnapshot ? "user@demo.local" : KeyToolbox.defaultComment(environment: environment)
+    }
+
     func generateKey(_ request: KeyGenerationRequest) async {
         isBusy = true
         defer { isBusy = false }
@@ -1321,7 +1328,7 @@ final class AppModel {
 
     /// Copies a scanned key into the vault: ssh-keygen normalizes it into an unencrypted
     /// OpenSSH container, whose bytes are stored encrypted. The original file stays in
-    /// ~/.ssh for now — deleting it is a later, separate step.
+    /// ~/.ssh unless `removeOriginal` is set, which backs it up and trashes it instead.
     @MainActor
     func importKeyToVault(_ record: SSHKeyRecord, passphrase: String, removeOriginal: Bool = false) async -> String? {
         guard vaultState == .unlocked else { return Localized.text("保险库已锁定") }

@@ -11,7 +11,7 @@ struct GenerateKeyForm: View {
 
     private var directory: URL { model.environment.sshDirectory }
     private var conflict: String? { KeyGenerationRequest.existingConflict(fileName: request.fileName, in: directory) }
-    private var defaultComment: String { KeyToolbox.defaultComment(environment: model.environment) }
+    private var defaultComment: String { model.defaultKeyComment }
 
     var body: some View {
         Form {

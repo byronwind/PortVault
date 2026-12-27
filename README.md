@@ -35,7 +35,7 @@
 | **不联网** | 源码里没有任何网络 API（可以搜 `URLSession`、`NWConnection`、`CFNetwork`，一处都没有）。应用自己只会打开本机的 Unix 套接字（把口令交给 ssh），以及为检查端口占用而探测一次隧道的本地绑定地址。其余对外流量全部来自你启动的 ssh 隧道和你在终端里发起的连接 |
 | **没有账号、同步、遥测** | 没有统计、没有崩溃上报、没有更新检查 |
 | **ssh config 不改写** | 新建的主机写进 PortVault 自己的文件 `~/.ssh/config.d/portvault.conf`；`~/.ssh/config` 只在新建主机时按你的确认加一行 `Include`（先备份），其余内容没有任何代码路径会改写。其余写入点：PortVault 自己的数据文件和偏好、密钥文件、`known_hosts` |
-| **私钥不离开本机** | 界面只显示公钥和指纹；PortVault 自己最多只读取私钥文件的前 8 KB，用来判断格式和是否加密、取出其中内嵌的公钥。改口令等操作交给系统自带的 `ssh-keygen` |
+| **私钥不离开本机** | 界面只显示公钥和指纹；扫描时 PortVault 自己最多只读取私钥文件的前 8 KB，用来判断格式和是否加密、取出其中内嵌的公钥。改口令等操作交给系统自带的 `ssh-keygen`。唯一的例外是你主动把私钥存入保险库，那时会读取整个文件 |
 | **口令不落盘** | 口令只在弹窗里输入、只存在于内存，经本机 Unix 套接字交给 `ssh` / `ssh-keygen`，不会出现在命令行参数、环境变量或文件里。套接字放在权限 700 的私有临时目录里，权限 600 |
 | **改动可撤销** | 移除 `known_hosts` 记录前会备份原文件，并提供恢复；删除密钥是移到废纸篓；重命名失败时回滚 |
 | **保险库加密** | 设置主密码后，应用数据和记住的密钥口令用 AES-256-GCM 加密存储；加密密钥由 PBKDF2-HMAC-SHA256（60 万次迭代）从主密码派生，主密码本身不落盘。Touch ID 解锁由系统钥匙串按生物识别保护 |
@@ -92,7 +92,7 @@
 
 ## 内置 ssh-agent（密钥不落盘）
 
-设置 › 保险库 › “存入保险库…”（密钥页“更多”菜单里也有）可以把 **Ed25519 / ECDSA / RSA** 私钥复制进加密保险库（RSA 以 PKCS#8 格式保存；导入时可选把 ~/.ssh 里的原文件移到废纸篓，先备份）：之后由 PortVault 内置的 ssh-agent（本机 Unix 套接字，权限 600）把这些密钥提供给 ssh，`~/.ssh` 里不再需要明文私钥文件——原文件暂时保留，你可以在迭代稳定后手动删除（后续版本会提供“移入并删除原文件”）。
+设置 › 保险库 › “存入保险库…”（密钥页“更多”菜单里也有）可以把 **Ed25519 / ECDSA / RSA** 私钥复制进加密保险库（RSA 以 PKCS#8 格式保存）：之后由 PortVault 内置的 ssh-agent（本机 Unix 套接字，权限 600）把这些密钥提供给 ssh，`~/.ssh` 里不再需要明文私钥文件。默认保留原文件；导入面板里可以勾选“导入后把 ~/.ssh 里的原文件移到废纸篓（先备份）”，备份是原文件在 PortVault 备份目录里的一份副本。
 
 - **怎么用**：在“新建主机”表单的“私钥”里选“保险库（agent 提供）”，托管 config 会写一行 `IdentityAgent` 指向 agent 套接字；你自己的 config 不动。
 - **锁定即失效**：保险库锁定时 agent 不提供任何身份（ssh 回退到其他认证方式）；解锁后立即可用。正在运行的隧道不受锁定影响。
@@ -148,7 +148,7 @@ ssh -G       11/11 个别名可解析（不建立连接）
 体检         高 2 · 中 3 · 低 3 · 提示 4
 ```
 
-`ssh -G` 只解析配置，不会连接任何主机。报告用应用当前的语言输出，加 `--language en` 可以看英文版。
+这是用演示数据跑出来的结果（见下面的“用演示数据试试”）。`ssh -G` 只解析配置，不会连接任何主机。报告用应用当前的语言输出，加 `--language en` 可以看英文版。
 
 ### 用演示数据试试
 
@@ -175,7 +175,9 @@ build/PortVault.app/Contents/MacOS/PortVault --ssh-dir /tmp/portvault-fixture/ss
 | `~/Library/Application Support/PortVault/vault.bin` | 解锁后 | 是：加密存储的应用数据、记住的口令和保险库私钥（AES-256-GCM，权限 600，原子写入） |
 | `~/Library/Application Support/PortVault/agent.sock` | ssh 连接它 | 只在你解锁且有保险库密钥时创建；锁定或退出即删除 |
 | 钥匙串 `com.portvault.app.vault` | 仅在 Touch ID 解锁时 | 只在你开启 Touch ID 解锁时写入数据密钥 |
-| `~/Library/Application Support/PortVault/backups/` | — | known_hosts 与 config 的备份、store.json 加密前的副本、数据文件损坏时的副本 |
+| 登录钥匙串 | — | 只在你点“加入 ssh-agent”时：由 `ssh-add --apple-use-keychain` 存入这把密钥的口令 |
+| `~/Library/Application Support/PortVault/backups/` | — | known_hosts 与 config 的备份、store.json 加密前的副本、数据文件损坏时的副本；勾选“把原文件移到废纸篓”时，还有私钥原文件的副本 |
+| 临时目录 `$TMPDIR/portvault-import-*`、`portvault-export-*` | — | 只在私钥存入 / 移出保险库的瞬间：一份未加密的私钥副本（权限 600），操作完成后立即删除；进程被强制退出时可能残留 |
 | `~/Library/Preferences/com.portvault.app.plist` | 是 | PortVault 只在你切换语言时写一项 `AppleLanguages`（macOS 的“按应用语言”偏好），选回“跟随系统”时删除；窗口位置是 macOS 自己记在这里的 |
 
 PortVault 没有沙盒化，因为它需要驱动系统 `ssh` 并按你的指令修改 `~/.ssh`。
@@ -197,10 +199,10 @@ PortVault 没有沙盒化，因为它需要驱动系统 `ssh` 并按你的指令
 
 ```bash
 swift build            # .build/debug/PortVault
-swift test             # 58 个测试，10 个套件
+swift test             # 单元测试 + 端到端测试（当前 82 个，14 个套件）
 ```
 
-测试全部使用临时目录。其中 7 个端到端测试会启动一个一次性的 `sshd`，用真实的 `ssh` 跑通本地转发、SOCKS 转发、带口令的密钥、未知 host key 确认、取消口令输入、端口被占用、服务器中断后的自动重连。测试进程退出时 sshd 和临时目录会被一并清理，不会碰 `~/.ssh`。
+测试全部使用临时目录。其中 8 个端到端测试会启动一个一次性的 `sshd`，用真实的 `ssh` 跑通本地转发、SOCKS 转发、带口令的密钥、未知 host key 确认、取消口令输入、通过内置 agent 认证、端口被占用、服务器中断后的自动重连。测试进程退出时 sshd 和临时目录会被一并清理，不会碰 `~/.ssh`。
 
 ### 多语言
 
@@ -250,7 +252,7 @@ PortVault.command              双击启动
 - **adhoc 签名**，只保证在自己这台 Mac 上能运行；分发需要 Developer ID 签名和公证。
 - **只识别 OpenSSH 的密钥格式和 `~/.ssh/config`**（含其中 `Include` 的文件）。PuTTY（`.ppk`）等其它格式不处理。
 - 验证环境是 macOS 27.2（Apple Silicon）+ OpenSSH 10.5。最低系统版本设为 14.0，但没有在更老的系统上实测过。
-- 没有登录时自动启动、没有导入已有 `ssh -N` 命令的功能；这两项可以按需要再加。
+- 没有导入已有 `ssh -N` 命令的功能；可以按需要再加。
 
 ## 许可证
 
